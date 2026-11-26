@@ -64,8 +64,8 @@ export const PLATAFORMAS: Record<Tipo, Plataforma> = {
       { k: "url", rotulo: "Endereço da API", opcional: true, padrao: "https://eu-api-genergal.aisweicloud.com", dica: "A conta da HAV fica na Estação Internacional: confirme o endereço com o suporte ao pedir a chave." },
     ],
     comoPegar: [
-      "No portal internation-pro-cloud.solplanet.net, entre com a conta da HAV e procure em Central do usuário o código de autorização da API.",
-      "Se não aparecer, peça a liberação ao suporte da Solplanet (App Key, App Secret e token da conta Pro).",
+      "Peça a liberação da API no WhatsApp do suporte técnico da Solplanet (+55 11 93041-1888): eles mandam o token da conta Pro.",
+      "No portal internation-pro-cloud.solplanet.net, entre com a conta da HAV e copie App Key e App Secret em Configurações de segurança > Código de autorização da API.",
       "Cada usina tem a própria chave (API key), que é o identificador dela aqui.",
     ],
     idRotulo: "API key da usina na Solplanet",

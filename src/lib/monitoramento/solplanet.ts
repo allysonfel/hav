@@ -4,9 +4,11 @@
 // "GET\napplication/json\n\napplication/json; charset=UTF-8\n\nX-Ca-Key:<appKey>\n<caminho?parâmetros>"
 // usando o App Secret. O token da conta Pro vai nos parâmetros; cada usina tem a
 // própria API key (apikey), que é o identificador dela no sistema.
-// ATENÇÃO: o formato foi montado a partir de um cliente público (a Solplanet não
-// publica a documentação). Conferir com a chave real: o endereço da Estação
-// Internacional e o formato da geração por mês (getPlantOutputPro, bymonth).
+// Formato conferido no manual oficial "Aiswei API-EU Business User" (seções 3.1 e
+// 3.3): lista com order/pageNum/pageSize, sucesso em status 200, unidade em
+// "dataunit". Cada região tem endereço próprio (seção 4.1): a chave de uma
+// região dá "Invalid AppKey" no endereço de outra. Falta confirmar com a chave
+// real o endereço da Estação Internacional e o "time" da geração por mês.
 import "server-only";
 import { createHmac } from "crypto";
 import { ErroIntegracao, paraWh, urlDe, type Credenciais } from "./credenciais";
@@ -38,11 +40,16 @@ async function chamar(c: Credenciais, metodo: string, params: Record<string, str
   } catch {
     throw new ErroIntegracao("A Solplanet não respondeu. Tentamos de novo mais tarde.");
   }
+  // Erros do portão da API (antes de chegar na Solplanet) vêm no cabeçalho X-Ca-Error-Message.
+  const erroPortao = r.headers.get("x-ca-error-message") ?? "";
+  if (/invalid appkey/i.test(erroPortao))
+    throw new ErroIntegracao("A Solplanet não reconheceu a App Key neste endereço da API. A chave é de outra região: confira o Endereço da API com o suporte.");
   if (r.status === 401 || r.status === 403) throw new ErroIntegracao("A Solplanet recusou a chave de acesso (confira App Key, App Secret e token).");
-  const j = (await r.json().catch(() => null)) as { success?: boolean; errorCode?: unknown; errorMsg?: unknown; data?: unknown } | null;
-  if (!r.ok || !j) throw new ErroIntegracao(`A Solplanet respondeu com erro ${r.status}.`);
-  if (j.success === false || (j.errorCode !== undefined && String(j.errorCode) !== "0"))
-    throw new ErroIntegracao(`A Solplanet recusou o pedido${j.errorMsg ? `: ${String(j.errorMsg).slice(0, 120)}` : ""}.`);
+  const j = (await r.json().catch(() => null)) as { status?: unknown; info?: unknown; success?: boolean; errorCode?: unknown; errorMsg?: unknown; data?: unknown } | null;
+  if (!r.ok || !j) throw new ErroIntegracao(`A Solplanet respondeu com erro ${r.status}${erroPortao ? ` (${erroPortao.slice(0, 80)})` : ""}.`);
+  const motivo = String(j.info ?? j.errorMsg ?? "").slice(0, 120);
+  if ((j.status !== undefined && Number(j.status) !== 200) || j.success === false || (j.errorCode !== undefined && String(j.errorCode) !== "0"))
+    throw new ErroIntegracao(`A Solplanet recusou o pedido${j.status !== undefined ? ` (código ${String(j.status)})` : ""}${motivo ? `: ${motivo}` : ""}.`);
   return j.data;
 }
 
@@ -56,12 +63,15 @@ const lista = (d: unknown): Record<string, unknown>[] => {
 export async function usinasSolplanet(c: Credenciais): Promise<{ id: string; nome: string }[]> {
   const saida: { id: string; nome: string }[] = [];
   for (let pagina = 1; pagina <= 10; pagina++) {
-    const recs = lista(await chamar(c, "getPlanListPro", { page: String(pagina), size: "100" }));
+    // order 1 = por data de criação (ordem estável entre as páginas)
+    const d = await chamar(c, "getPlanListPro", { order: "1", pageNum: String(pagina), pageSize: "100" });
+    const recs = lista(d);
     for (const r of recs) {
       const id = String(r.apikey ?? r.apiKey ?? r.psno ?? "").trim();
       if (id) saida.push({ id: id.slice(0, 80), nome: String(r.name ?? r.plantName ?? r.plant_name ?? r.stationName ?? id).slice(0, 80) });
     }
-    if (recs.length < 100) break;
+    const total = Number((d as { totalPages?: unknown } | null)?.totalPages);
+    if (recs.length < 100 || (Number.isFinite(total) && pagina >= total)) break;
   }
   return saida;
 }
@@ -72,18 +82,23 @@ export async function geracaoDoMesSolplanet(c: Credenciais, apikey: string, mes:
   return lerMes(d, mes);
 }
 
-// Aceita os formatos vistos nas APIs da AISWEI: lista de {data|time|x, valor|value|y}
-// ou um par de listas x/y; a unidade vem em "unit"/"y_unit" (padrão kWh).
+// Formato do manual: { result: [{ no, time, value }], dataunit: "KWh" }. Também aceita
+// os outros formatos vistos nas APIs da AISWEI (lista de {date|x, valor|y} ou um par
+// de listas x/y). O dia vem em "time" (data ou número do dia) ou, se não, em "no".
 export function lerMes(d: unknown, mes: string): { dia: string; wh: number }[] {
   const o = (d ?? {}) as Record<string, unknown>;
-  const unidade = o.unit ?? o.y_unit ?? o.unitY ?? "kWh";
+  const unidade = o.dataunit ?? o.unit ?? o.y_unit ?? o.unitY ?? "kWh";
   const pares: [unknown, unknown][] = Array.isArray(o.x) && Array.isArray(o.y)
     ? (o.x as unknown[]).map((x, i) => [x, (o.y as unknown[])[i]])
-    : lista(d).map((r) => [r.date ?? r.time ?? r.x ?? r.day, r.value ?? r.energy ?? r.y ?? r.eday]);
+    : lista(d).map((r) => [[r.date ?? r.time ?? r.x ?? r.day, r.no], r.value ?? r.energy ?? r.y ?? r.eday]);
   const saida: { dia: string; wh: number }[] = [];
   for (const [x, v] of pares) {
-    const t = String(x ?? "").trim();
-    const dia = /^\d{4}-\d{2}-\d{2}/.test(t) ? t.slice(0, 10) : /^\d{1,2}$/.test(t) ? `${mes}-${t.padStart(2, "0")}` : "";
+    const candidatos = (Array.isArray(x) ? x : [x]).map((c) => String(c ?? "").trim());
+    let dia = "";
+    for (const t of candidatos) {
+      dia = /^\d{4}-\d{2}-\d{2}/.test(t) ? t.slice(0, 10) : /^\d{1,2}$/.test(t) ? `${mes}-${t.padStart(2, "0")}` : "";
+      if (dia) break;
+    }
     const wh = paraWh(v, unidade);
     if (dia.startsWith(mes) && wh !== null) saida.push({ dia, wh });
   }
