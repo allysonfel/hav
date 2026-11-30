@@ -7,8 +7,9 @@
 // Formato conferido no manual oficial "Aiswei API-EU Business User" (seções 3.1 e
 // 3.3): lista com order/pageNum/pageSize, sucesso em status 200, unidade em
 // "dataunit". Cada região tem endereço próprio (seção 4.1): a chave de uma
-// região dá "Invalid AppKey" no endereço de outra. Falta confirmar com a chave
-// real o endereço da Estação Internacional e o "time" da geração por mês.
+// região dá "Invalid AppKey" no endereço de outra. Estação Internacional =
+// ap-southeast-1-api-genergal.aisweicloud.com (manual "Aiswei api-Business-singapore",
+// conferido com a chave real em 2026-11-30: "time" vem "AAAA-MM-DD", dataunit "MWh").
 import "server-only";
 import { createHmac } from "crypto";
 import { ErroIntegracao, paraWh, urlDe, type Credenciais } from "./credenciais";

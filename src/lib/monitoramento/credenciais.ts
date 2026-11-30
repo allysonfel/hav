@@ -61,7 +61,7 @@ export const PLATAFORMAS: Record<Tipo, Plataforma> = {
       { k: "appKey", rotulo: "App Key" },
       { k: "appSecret", rotulo: "App Secret", secreto: true },
       { k: "token", rotulo: "Token da conta Pro", secreto: true },
-      { k: "url", rotulo: "Endereço da API", opcional: true, padrao: "https://eu-api-genergal.aisweicloud.com", dica: "A conta da HAV fica na Estação Internacional: confirme o endereço com o suporte ao pedir a chave." },
+      { k: "url", rotulo: "Endereço da API", opcional: true, padrao: "https://ap-southeast-1-api-genergal.aisweicloud.com", dica: "Estação Internacional (conta da HAV): endereço de Singapura, confirmado pela Solplanet. Só troque se a conta for de outra região." },
     ],
     comoPegar: [
       "Peça a liberação da API no WhatsApp do suporte técnico da Solplanet (+55 11 93041-1888): eles mandam o token da conta Pro.",
