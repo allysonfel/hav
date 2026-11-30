@@ -7,9 +7,6 @@ import { campoDecimal, periodoTexto, ppmDe } from "@/lib/format";
 import { Retorno } from "@/components/basicos";
 import { emailConfigurado } from "@/lib/email";
 import { iaConfigurada } from "@/lib/ia";
-import { demoAtiva } from "@/lib/demo";
-import { alternarDemo } from "./acoes";
-import { Confirmar } from "@/components/Confirmar";
 
 import { ManterCampos } from "@/components/ManterCampos";
 async function salvar(fd: FormData) {
@@ -55,11 +52,10 @@ async function salvar(fd: FormData) {
   redirect("/painel/configuracoes?ok=1");
 }
 
-export default async function Configuracoes({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string; demo?: string; demo_erro?: string }> }) {
+export default async function Configuracoes({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   await requireUser(["admin"]);
   const sp = await searchParams;
   const s = await getSettings();
-  const demo = await demoAtiva();
   return (
     <>
       <Retorno ok={sp.ok} erro={sp.erro} mapaOk={{ "1": "Configurações salvas." }} mapaErro={{ "1": "Confira os dados (CNPJ, WhatsApp, e-mail, prazo ou taxas do comparativo inválidos)." }} />
@@ -144,22 +140,6 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
         <button className="btn btn-primary">Salvar alterações</button>
       </form>
 
-      <div className="card card-p" style={{ maxWidth: 640, marginTop: 16 }} id="demonstracao">
-        <div className="linha" style={{ justifyContent: "space-between", marginBottom: 8 }}>
-          <h4 style={{ margin: 0 }}>Dados de demonstração</h4>
-          {demo ? <span className="pill pill-warn">Ativos</span> : <span className="pill pill-muted">Desligados</span>}
-        </div>
-        {sp.demo && <div className="aviso ok">{sp.demo === "ligada" ? "Dados de demonstração carregados." : "Dados de demonstração removidos."}</div>}
-        {sp.demo_erro && <div className="aviso erro">{sp.demo_erro}</div>}
-        <p className="muted sm" style={{ margin: "0 0 14px" }}>
-          Preenche o sistema com 3 usinas, 10 investidores, 24 meses fechados com rateio e a captação da Serra Clara, para apresentar o painel em uso.
-          Os investidores fictícios não têm acesso ao app e nunca recebem e-mail. Ao desligar, sai só o que a demonstração criou; os cadastros reais ficam.
-        </p>
-        <form action={alternarDemo}>
-          <input type="hidden" name="acao" value={demo ? "desligar" : "ligar"} />
-          <Confirmar className={demo ? "btn btn-ghost" : "btn btn-gold"} ativo={demo} titulo="Remover os dados de demonstração?" texto="Sai tudo o que a demonstração criou (usinas, investidores e meses fictícios). Os cadastros reais ficam." confirmar="Remover dados" perigo={false}>{demo ? "Remover dados de demonstração" : "Carregar dados de demonstração"}</Confirmar>
-        </form>
-      </div>
     </>
   );
 }

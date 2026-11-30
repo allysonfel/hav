@@ -8,9 +8,9 @@ export type Anexo = { nome: string; conteudo: Buffer };
 export const emailConfigurado = () => !!process.env.RESEND_API_KEY?.trim();
 
 export async function enviarEmail(para: string, assunto: string, texto: string, anexos: Anexo[] = []): Promise<boolean> {
-  // Endereço .invalid (investidores da demonstração) nunca sai: evita devolução no provedor.
+  // Endereço .invalid nunca sai: evita devolução no provedor.
   if (/\.invalid$/i.test(para)) {
-    console.log(`[email] não enviado: ${para} é de demonstração`);
+    console.log(`[email] não enviado: ${para} é .invalid`);
     return false;
   }
   const chave = process.env.RESEND_API_KEY?.trim();

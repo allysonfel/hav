@@ -412,16 +412,6 @@ a.profile-row:active { opacity: .6; }
   .ai-panel-painel { right: 16px; bottom: 76px; max-height: calc(100dvh - 150px); }
 }
 
-/* ---- dados de demonstração ---- */
-.demo-barra { display: flex; justify-content: flex-end; margin: -6px 0 14px; }
-.toggle { display: inline-flex; align-items: center; gap: 9px; background: var(--surface); border: 1px solid var(--border); border-radius: 99px; padding: 6px 13px 6px 7px; font-size: 13px; font-weight: 600; color: var(--ink-muted); }
-.toggle i { width: 30px; height: 18px; border-radius: 99px; background: var(--toggle-off); position: relative; transition: background .16s ease; }
-.toggle i:after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 99px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .16s ease; }
-.toggle.on { color: var(--accent-ink); border-color: var(--gold-line); background: var(--warn-bg); }
-.toggle.on i { background: var(--gold); }
-.toggle.on i:after { transform: translateX(12px); }
-.selo-demo { background: var(--warn-bg); color: var(--gold-dark); border: 1px solid var(--gold-line); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 5px 10px; border-radius: 99px; text-decoration: none; white-space: nowrap; }
-
 /* ---- botão de tema (lua/sol) ---- */
 .tema-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); display: flex; align-items: center; justify-content: center; transition: transform .12s ease, background .16s ease; }
 .tema-btn:hover { background: var(--row-hover); }
@@ -435,7 +425,6 @@ a.profile-row:active { opacity: .6; }
 @media (max-width: 760px) {
   .mob-logo { white-space: nowrap; }
   .a-top-actions { gap: 6px; }
-  .a-topbar .selo-demo { font-size: 9.5px; padding: 4px 7px; letter-spacing: .02em; }
 }
 
 /* =====================================================================

@@ -206,13 +206,8 @@ CREATE TABLE IF NOT EXISTS envios_email (
 );
 CREATE INDEX IF NOT EXISTS envios_fila_idx ON envios_email (status, proxima_em);
 
--- Dados de demonstração (botão em Visão geral e Configurações): o que foi criado
--- para apresentar fica anotado aqui, para remover só isso (lib/demo.ts).
-CREATE TABLE IF NOT EXISTS demo_registros (
-  tabela TEXT NOT NULL,
-  id BIGINT NOT NULL,
-  PRIMARY KEY (tabela, id)
-);
+-- A demonstração foi removida do sistema (2026-11-30): some a tabela que a anotava.
+DROP TABLE IF EXISTS demo_registros;
 
 -- Geração esperada da usina por mês (média do projeto). Serve para comparar o
 -- real com o esperado e avisar quando a usina rende menos. Opcional.
