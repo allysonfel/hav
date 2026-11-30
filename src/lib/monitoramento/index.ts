@@ -41,7 +41,7 @@ export async function usinasDasPlataformas(): Promise<Record<Tipo, { configurada
   return Object.fromEntries(TIPOS_LISTA.map((t, i) => [t, r[i]])) as Record<Tipo, { configurada: boolean; usinas: Usina[]; erro?: string }>;
 }
 
-// Dados de mais de 30 min são atualizados quando alguém abre a tela.
+// Dados de mais de 30 min são atualizados pela rotina do servidor (instrumentation.ts) e quando alguém abre a tela.
 const VALIDADE_MS = 30 * 60_000;
 
 export const hojeIso = (agora = new Date()) => agora.toLocaleDateString("en-CA", { timeZone: TZ });

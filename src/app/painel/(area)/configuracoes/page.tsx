@@ -134,7 +134,7 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
         </div>
         <div className="box-title">Integração com o monitoramento</div>
         <p className="muted sm" style={{ margin: "0 0 14px" }}>
-          As chaves da Solis, da Solarman (Deye e Sofar) e da Solplanet ficam em <a href="/painel/integracoes">Integrações</a>, onde cada usina da plataforma é ligada a uma usina da HAV. A geração de cada dia é atualizada a cada 30 minutos de uso.
+          As chaves da Solis, da Solarman (Deye e Sofar) e da Solplanet ficam em <a href="/painel/integracoes">Integrações</a>, onde cada usina da plataforma é ligada a uma usina da HAV. A geração de cada dia é atualizada sozinha a cada 30 minutos, mesmo sem ninguém usando o sistema.
         </p>
         <div className="field"><label>Fuso horário</label><input value="América/Recife (UTC-3)" disabled readOnly /></div>
         <button className="btn btn-primary">Salvar alterações</button>
